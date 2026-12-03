@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pack a Plex · Ti hanno consigliato un titolo</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --ember: #ff8a1f; --amber: #ffc531; --bg: #0d0b0a; --surface: #191512; --muted: #a8998b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: var(--bg); color: #fff; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 16px; }
+  main { max-width: 420px; width: 100%; background: var(--surface); border: 1px solid #3a2f26; border-radius: 18px; padding: 28px 24px; text-align: center; }
+  .k { color: var(--ember); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
+  h1 { font-size: 24px; margin: 10px 0 20px; overflow-wrap: anywhere; }
+  a.btn { display: block; padding: 14px; border-radius: 12px; font-weight: 700; text-decoration: none; margin-top: 10px; }
+  a.go { background: linear-gradient(90deg, var(--ember), var(--amber)); color: #000; }
+  a.dl { border: 1px solid #5a4a3a; color: #fff; }
+  p { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="k">Un amico ti consiglia</div>
+  <h1 id="name">un titolo</h1>
+  <a class="btn go" id="open" href="#">Apri in Pack a Plex</a>
+  <a class="btn dl" href="https://github.com/Weesuus/pack-a-plex-releases/releases/latest/download/PackAPlex.apk">Non hai Pack a Plex? Scaricalo</a>
+  <p>Pack a Plex è l'app privata per il server di Weesus: chiedigli l'accesso se non ce l'hai.</p>
+</main>
+<script>
+  // ?k=<ratingKey>&n=<nome>: il nome si mostra come testo, mai come HTML
+  var q = new URLSearchParams(location.search);
+  var k = (q.get('k') || '').replace(/[^0-9]/g, '');
+  var n = q.get('n') || '';
+  if (n) document.getElementById('name').textContent = n;
+  // Chrome su Android apre l'app con intent://. Se l'app manca torna qui con no=1 (niente secondo
+  // tentativo automatico): il download parte solo toccando il pulsante.
+  var back = location.href.split('#')[0] + (location.search ? '&' : '?') + 'no=1';
+  var intent = 'intent://titolo/' + k + '#Intent;scheme=packaplex;package=com.weesus.packaplex;S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+  var open = document.getElementById('open');
+  var android = /Android/i.test(navigator.userAgent);
+  if (k) {
+    open.href = android ? intent : 'packaplex://titolo/' + k;
+    if (android && q.get('no') !== '1') location.href = intent;
+  } else {
+    open.style.display = 'none';
+  }
+</script>
+</body>
+</html>
