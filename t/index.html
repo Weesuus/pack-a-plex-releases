@@ -31,16 +31,20 @@
   // ?k=<ratingKey>&n=<nome>: il nome si mostra come testo, mai come HTML
   var q = new URLSearchParams(location.search);
   var k = (q.get('k') || '').replace(/[^0-9]/g, '');
+  // p = codice di una serata "guarda insieme": si entra direttamente nella serata
+  var p = (q.get('p') || '').replace(/[^a-z0-9]/g, '').slice(0, 20);
+  var path = p ? 'party/' + p + '/' + k : 'titolo/' + k;
+  if (p) { document.querySelector('.k').textContent = 'Un amico ti invita a guardare insieme'; document.getElementById('open').textContent = 'Guarda insieme in Pack a Plex'; }
   var n = q.get('n') || '';
   if (n) document.getElementById('name').textContent = n;
   // Chrome su Android apre l'app con intent://. Se l'app manca torna qui con no=1 (niente secondo
   // tentativo automatico): il download parte solo toccando il pulsante.
   var back = location.href.split('#')[0] + (location.search ? '&' : '?') + 'no=1';
-  var intent = 'intent://titolo/' + k + '#Intent;scheme=packaplex;package=com.weesus.packaplex;S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+  var intent = 'intent://' + path + '#Intent;scheme=packaplex;package=com.weesus.packaplex;S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
   var open = document.getElementById('open');
   var android = /Android/i.test(navigator.userAgent);
   if (k) {
-    open.href = android ? intent : 'packaplex://titolo/' + k;
+    open.href = android ? intent : 'packaplex://' + path;
     if (android && q.get('no') !== '1') location.href = intent;
   } else {
     open.style.display = 'none';
