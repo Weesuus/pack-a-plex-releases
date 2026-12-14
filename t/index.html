@@ -30,7 +30,7 @@
 <script>
   // ?k=<ratingKey>&n=<nome>: il nome si mostra come testo, mai come HTML
   var q = new URLSearchParams(location.search);
-  var k = (q.get('k') || '').replace(/[^0-9]/g, '');
+  var k = (q.get('k') || '').replace(/[^0-9a-zA-Z-]/g, '').slice(0, 64);
   // p = codice di una serata "guarda insieme": si entra direttamente nella serata
   var p = (q.get('p') || '').replace(/[^a-z0-9]/g, '').slice(0, 20);
   var path = p ? 'party/' + p + '/' + k : 'titolo/' + k;
